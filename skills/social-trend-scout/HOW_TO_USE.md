@@ -6,7 +6,7 @@ Hey Claude, I just added the "social-trend-scout" skill. Find this week's social
 
 - **Your niche in a few lines:** what you sell, who buys it, and 5 to 15 topics you can talk about with authority.
 - **Topics to stay away from,** if you have any. Tragedies, crime, politics and health scares are always left out.
-- **TikTok trends, pasted.** No connector reads TikTok trends, so copy the TikTok Creative Center Trends list for your market (hashtags and songs, with rank and rank change).
+- **TikTok trends, pasted.** No connector reads TikTok trends, so copy the TikTok Creative Center Trends list for your market (hashtags, with rank and rank change). Add any sounds you see in the app.
 - **Optional: the InsightfulPipe MCP** connected to Claude, with X, Pinterest, YouTube, TikTok and DataForSEO. Each one replaces a paste: X trends and post counts, Pinterest Trends, YouTube uploads, Google search interest and your own past posts are then read live.
 - **Optional: how many trends your team can make content for this week.** Default: 3.
 

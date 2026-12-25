@@ -22,7 +22,7 @@ The skill works with no connection at all: the user pastes trend lists and a few
    - **Capacity.** How many trends the team can make content for this week. Default: 3.
    - **Market.** Default: United States (X woeid `23424977`, Pinterest region `US`, DataForSEO `location_code` 2840 and `language_code` `en`).
 4. Ask for the pastes that no connector covers:
-   - **TikTok trends (always pasted).** No connector reads TikTok trends. Ask for the TikTok Creative Center Trends list for the market (hashtags, songs and the creators or videos tab if useful), with each row's name, type, rank, rank change or "new", and post count. TikTok search bar suggestions and "Others searched for" lines are welcome too; treat them as topic rows with no slope.
+   - **TikTok trends (always pasted).** No connector reads TikTok trends. Ask for the TikTok Creative Center Trends list for the market (it covers hashtags), plus any sounds or templates the user sees in the TikTok app, with each row's name, type, rank, rank change or "new", and post count. TikTok search bar suggestions and "Others searched for" lines are welcome too; treat them as topic rows with no slope.
    - **Any network that isn't connected:** X Explore, the Pinterest Trends site, a Google Trends CSV for the seeds, Instagram trending audio.
    - **Past winners on networks this skill does not read (Instagram, Pinterest, LinkedIn):** 10 to 30 recent posts per network with the date, the text and the result (Reels views, pin saves, LinkedIn impressions). This skill reads past posts only on TikTok, YouTube and X.
 
@@ -90,7 +90,7 @@ The report returns at most 50 video ids with their views; take titles and publis
 ## Step 1: Collect and filter the candidates
 
 - **Normalise names.** Lowercase, `#` and punctuation become spaces, spaces collapse. A phrase matches a name when its words appear in order as whole words, or as one hashtag with the spaces removed (`#christmascactus` matches "christmas cactus"). A final s is ignored on each word ("grow lights" matches "grow light").
-- **Kinds.** A **topic** is a subject people search or post about. A **format** is a sound, template, meme or challenge (from the TikTok songs tab or a row the user marks as a format). A **moment** is a dated event from the user's list.
+- **Kinds.** A **topic** is a subject people search or post about. A **format** is a sound, template, meme or challenge (a row the user adds or marks as a format). A **moment** is a dated event from the user's list.
 - **Niche filter.** Keep a row when it matches, in this order: a no-go topic (kept only so it can be shown as skipped), a moment, a seed topic, an adjacent interest. Format rows are always kept. Every other row is dropped and counted per source; national X trends are mostly dropped, and that is expected.
 - **Merge.** Rows that match the same seed, interest, no-go topic or moment become one trend, named after what they matched. Each trend keeps one reading per source.
 
