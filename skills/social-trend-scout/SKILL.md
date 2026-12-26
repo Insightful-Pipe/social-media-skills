@@ -22,7 +22,7 @@ The skill works with no connection at all: the user pastes trend lists and a few
    - **Capacity.** How many trends the team can make content for this week. Default: 3.
    - **Market.** Default: United States (X woeid `23424977`, Pinterest region `US`, DataForSEO `location_code` 2840 and `language_code` `en`).
 4. Ask for the pastes that no connector covers:
-   - **TikTok trends (always pasted).** No connector reads TikTok trends. Ask for the TikTok Creative Center Trends list for the market (it covers hashtags), plus any sounds or templates the user sees in the TikTok app, with each row's name, type, rank, rank change or "new", and post count. TikTok search bar suggestions and "Others searched for" lines are welcome too; treat them as topic rows with no slope.
+   - **TikTok trends (always pasted).** Ask for the TikTok Creative Center Trends list for the market (it covers hashtags), plus any sounds or templates the user sees in the TikTok app, with each row's name, type, rank, rank change or "new", and post count. TikTok search bar suggestions and "Others searched for" lines are welcome too; treat them as topic rows with no slope.
    - **Any network that isn't connected:** X Explore, the Pinterest Trends site, a Google Trends CSV for the seeds, Instagram trending audio.
    - **Past winners on networks this skill does not read (Instagram, Pinterest, LinkedIn):** 10 to 30 recent posts per network with the date, the text and the result (Reels views, pin saves, LinkedIn impressions). This skill reads past posts only on TikTok, YouTube and X.
 
