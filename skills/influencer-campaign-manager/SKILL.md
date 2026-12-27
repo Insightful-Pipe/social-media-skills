@@ -11,7 +11,7 @@ An influencer plan built from what the data shows, not from a pasted follower co
 
 Brand mode needs the InsightfulPipe MCP connected with DataForSEO, and Google Analytics 4 is strongly recommended. Gifting mode and co-marketing mode work with no connection at all, from what the user pastes or describes; each connected source makes them more exact. YouTube Analytics or Instagram are needed only for creator mode, and Google Sheets only for the tracker.
 
-1. Call `query_contexts` with `request="accounts"` for `dataforseo` and `google-analytics` (and `youtube-analytics`, `instagram-profile`, `google-sheets`, `shopify`, `woocommerce`, `youtube-data`, `google-search-console`, `klaviyo` or `mailchimp` when you'll use them). Note `workspace_id`, `brand_id`, the GA4 `property_id`, a YouTube `channel_id` or Instagram `account_id`, a `spreadsheet_id`, the Shopify `shop_name` and the Search Console `site_url`. If there are several GA4 properties, ask which one is the brand's site.
+1. Call `query_contexts` with `request="accounts"` for `dataforseo` and `google-analytics` (and `youtube-analytics`, `instagram-profile` and `instagram`, `google-sheets`, `shopify`, `woocommerce`, `youtube-data`, `google-search-console`, `klaviyo` or `mailchimp` when you'll use them). Note `workspace_id`, `brand_id`, the GA4 `property_id`, a YouTube `channel_id` or Instagram `account_id`, a `spreadsheet_id`, the Shopify `shop_name` and the Search Console `site_url`. If there are several GA4 properties, ask which one is the brand's site.
 2. Call `query_contexts` with `request="actions_details"` for the actions named below, and follow the body shapes it returns.
 3. Ask the user, and use the defaults when they don't know. After the mode, these questions are for brand mode; gifting and co-marketing modes list their own.
    - **Mode.** *Brand*: you're hiring creators (the default). *Creator*: you're a creator pitching brands (go to "Creator mode"). *Gifting*: you're sending product to creators with no fee (go to "Gifting mode"). *Co-marketing*: you're looking for a company to run a joint campaign with (go to "Co-marketing mode").
@@ -197,7 +197,7 @@ For a creator's own channel (YouTube, `platform="youtube-analytics"`):
 {"platform": "youtube-analytics", "action": "video", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "channel_id": "<CHANNEL_ID>", "start_date": "<START>", "end_date": "<END>", "metrics": ["views", "averageViewDuration", "averageViewPercentage", "likes", "comments", "shares", "subscribersGained"], "dimensions": ["video"], "sort": "-views", "max_results": 25}
 ```
 
-For Instagram (`platform="instagram-profile"`):
+For Instagram (`platform="instagram-profile"`, or `platform="instagram"` for an account connected through Facebook; there, in `get_profile`, ask for `id` instead of `user_id` and leave out `account_type`):
 
 ```json
 {"platform": "instagram-profile", "action": "get_profile", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "account_id": "<INSTAGRAM_USER_ID>", "fields": "user_id,username,account_type,followers_count,follows_count,media_count"}

@@ -143,7 +143,7 @@
         "reason": "another brand's logo is the focus: skip"
       }
     ],
-    "connector_limit": "The Instagram connector has no tagged-media, mentions or hashtag read, so tagged posts come from the Tagged tab the user pasted. Business discovery reads public Business and Creator accounts only.",
+    "connector_limit": "Tagged posts come from the Tagged tab the user pasted. Business discovery reads public Business and Creator accounts only.",
     "top_pick_note": "@linenandlantern.example ranks first with 1244 interactions; it is a reel, and reels are the format where customer content wins on this account."
   },
   "ask_timing": {

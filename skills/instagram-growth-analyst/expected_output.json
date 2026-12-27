@@ -194,7 +194,7 @@
     }
   ],
   "stories": {
-    "source": "Business Suite export (the API returns Story insights only while a Story is live, and the connector has no Story read)",
+    "source": "Business Suite export (the API returns Story insights only while a Story is live)",
     "frames": 50,
     "median_reach_per_frame": 382,
     "median_reach_as_pct_of_followers": 6.0,
@@ -669,7 +669,7 @@
       }
     ],
     "reel_profile_visits": "Instagram doesn't return profile visits for Reels; left out.",
-    "follower_demographics_and_follower_split": "Taken from the pasted audience screen; the connector returned no breakdowns.",
+    "follower_demographics_and_follower_split": "Taken from the audience screen the user pasted.",
     "stories": "From the export: the API returns Story insights only while a Story is live."
   },
   "go_deeper": "social-content (if installed) to plan and write next month's posts from these verdicts; utm-auditor (if installed) to tag the bio and Story links."

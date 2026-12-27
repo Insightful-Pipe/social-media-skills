@@ -13,8 +13,8 @@ The skill works with or without a connection.
 
 **With the InsightfulPipe MCP connected:**
 
-1. Call `query_contexts` with `request="accounts"` and no platform. Note every row on `facebook-pages`, `instagram`, `linkedin-pages`, `tiktok-pages`, `x-organic`, `pinterest-pages`, `youtube-analytics` and `google-analytics`, with its `workspace_id`, `brand_id` and account id. Each row carries its own `brand_id`; use that one in the body.
-2. Show the user the list and ask which profiles belong to the brand. Keep the ones that don't belong out of every number. Profiles of the same brand on the same network are the duplicate check in area 1, so keep them in.
+1. Call `query_contexts` with `request="accounts"` and no platform. Note every row on `facebook-pages`, `instagram`, `instagram-profile`, `linkedin-pages`, `tiktok-pages`, `x-organic`, `pinterest-pages`, `youtube-analytics` and `google-analytics`, with its `workspace_id`, `brand_id` and account id. Each row carries its own `brand_id`; use that one in the body.
+2. Show the user the list and ask which profiles belong to the brand. Keep the ones that don't belong out of every number. Profiles of the same brand on the same network are the duplicate check in area 1, so keep them in. One Instagram username under both `instagram` (connected through Facebook) and `instagram-profile` (connected with Instagram itself) is a single profile, not a duplicate: read it once.
 3. Call `query_contexts` with `request="actions_details"` for each platform you will query, and follow the body shapes it returns.
 
 **With no connection:** ask for:
@@ -45,13 +45,14 @@ All reads go through `query_data` with the platform named. When the user pastes 
 | YouTube | `get_channels` (platform `youtube-data`) with `part: "snippet,statistics,brandingSettings"` | `get_activities` (platform `youtube-data`) with `published_after` for uploads; `channel` (platform `youtube-analytics`) with `views`, `likes`, `comments`, `shares`, `subscribersGained`, `subscribersLost` | from `channel` | `get_commentthreads` (platform `youtube-data`) with `all_threads_related_to_channel_id` |
 | GA4 | | `get_report` with dimensions `sessionSource`, `sessionMedium`, `sessionDefaultChannelGroup` and metrics `sessions`, `engagedSessions`, `keyEvents` | | |
 
-Rules the APIs enforce, found on live runs:
+Rules the APIs enforce, from live runs and from the documentation:
 - **Facebook `page_follows` is a running total.** Growth is the last day's value minus the first day's. Never add the days up.
 - **Facebook `username` is missing when the page never claimed a handle.** Treat that as "no handle".
 - **YouTube Analytics with `dimensions: ["month"]` needs month-aligned dates.** Use `["day"]` and add the days up.
 - **GA4 `get_report` may ignore a filter and return every channel.** Pull all rows and pick the social ones yourself (see area 6).
 - **X bills each post returned to the customer's own X developer account.** Pull one page of up to 100 posts and 100 mentions, and say if the window had more.
 - **Instagram `until` is exclusive.** To include the last day, pass the day after.
+- **On `instagram-profile`,** send `fields` and `metric` (not `metrics`) as comma-separated text, and page `get_media` with `after` until the posts are older than the window, because it takes no `since` or `until` there. There, comments need a Read & Write connection, and `get_media_comments` returns replies as rows of their own with a `parent_id`.
 - **Facebook replies can sit under the visitor's comment.** When a comment shows `comment_count` above 0 and no page reply is in the list, call `get_comments` with that comment's id as `post_id` to read its replies (untested: the test page had no nested replies).
 
 What was tested when this skill was built: the Facebook Pages, TikTok, Pinterest, YouTube and GA4 reads above ran on live accounts (Facebook `get_post_insights` and Pinterest `get_pins` were confirmed in a second pass during review). Instagram is **untested until connected**. LinkedIn Pages and X were **untested** (both connections needed a reconnect), so check their `actions_details` closely on the first run.

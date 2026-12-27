@@ -21,7 +21,7 @@ Ask these questions in one message. Use the default when the user doesn't know, 
 6. **Sponsored content:** does the business pay or gift creators, run affiliate links, or ask staff to post about it?
 7. **What already exists:** an old policy, a brand voice guide, a crisis plan. Keep what still works.
 
-Then look for connected accounts. Call `query_contexts` with `request="accounts"` and `platform="facebook-pages"`, then again with `platform="instagram"`. Note `workspace_id`, `brand_id`, the `page_id` (Facebook) and the `account_id` (Instagram). If several pages come back, ask which ones the policy covers. Call `query_contexts` with `request="actions_details"` for the actions in the next section and follow the body shapes it returns.
+Then look for connected accounts. Call `query_contexts` with `request="accounts"` and `platform="facebook-pages"`, then again with `platform="instagram"` and with `platform="instagram-profile"` (an account connected with Instagram itself). Note `workspace_id`, `brand_id`, the `page_id` (Facebook) and the `account_id` (Instagram), and use the platform value the Instagram row shows in every call. One username under both is the same profile: read it once. If several pages come back, ask which ones the policy covers. Call `query_contexts` with `request="actions_details"` for the actions in the next section and follow the body shapes it returns.
 
 **No connection?** Ask the user to paste 20 to 50 recent comments (with the time each was posted and the time it was answered, if they have them), or to describe the comments they get most. Run the same steps on what they paste. Without comments or reply times, use the defaults in steps 2 and 3 and label them "default, not measured".
 
@@ -36,8 +36,9 @@ Use the last 90 complete days. State the dates at the top of the pack.
 
 **Instagram**
 - `get_media` with `since` and `until` for the 90 days, `fields` `["id", "timestamp", "comments_count"]`.
-- For each post with comments: `get_media_comments` with `media_id` and `fields` `["id", "text", "timestamp", "username", "hidden"]`. It returns top-level comments only.
+- For each post with comments: `get_media_comments` with `media_id` and `fields` `["id", "text", "timestamp", "username", "hidden"]`. On `instagram`, it returns top-level comments only.
 - For each comment: `get_comment_replies` with `comment_id`. A reply whose `username` is the account's own username is the account's reply.
+- On `instagram-profile`, comments need a Read & Write connection. Send `fields` as comma-separated text, and page `get_media` with `after` until the posts are older than the 90 days, because it takes no `since` or `until` there. Replies come back from `get_media_comments` as rows of their own: add `parent_id` to `fields` and match each reply to its comment, with no need for `get_comment_replies`.
 
 The Instagram path is untested until connected: no Instagram account was connected when this skill was built, so its calls follow the helper's body shapes only.
 
@@ -180,8 +181,8 @@ Only after the user says yes to the exact list. Show every comment id, its class
 | Fix | Action | Notes |
 |---|---|---|
 | Hide visible spam, scam, abuse and personal-data comments on Facebook | facebook-pages `hide_comment` with `page_id` and `comment_id` | Never hide complaints, questions or other comments. `unhide_comment` reverses a mistake. |
-| Hide the same on Instagram | instagram `hide_comment` with `account_id`, `comment_id` and `hide: true` | Same limits. |
-| Unhide complaints that are hidden today | facebook-pages `unhide_comment` with `page_id` and `comment_id`; instagram `hide_comment` with `hide: false` | Then answer each one under the complaint row of the matrix. |
+| Hide the same on Instagram | instagram or instagram-profile `hide_comment` with `account_id`, `comment_id` and `hide: true` | Same limits. |
+| Unhide complaints that are hidden today | facebook-pages `unhide_comment` with `page_id` and `comment_id`; instagram or instagram-profile `hide_comment` with `hide: false` | Then answer each one under the complaint row of the matrix. |
 
 The skill never deletes comments, bans people, changes page settings or posts the community guidelines itself. The keyword filter list is added by the team in the platform's moderation settings.
 

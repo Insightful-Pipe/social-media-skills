@@ -11,28 +11,28 @@ A monthly Instagram report built from the account's own numbers. Every post is j
 
 The skill works with the InsightfulPipe MCP connected (best), or with no connection at all from a Meta Business Suite export (see "No connection").
 
-1. Call `query_contexts` with `request="accounts"` and `platform="instagram-profile"`. Note `workspace_id`, the row's own `brand_id` and the `account_id`. If there are several accounts, ask which one to report on, and read only that one. Also check `threads` and `google-analytics` for the same business; both are optional.
+1. Call `query_contexts` with `request="accounts"`, once for `platform="instagram-profile"` (an account connected with Instagram itself) and once for `platform="instagram"` (connected through Facebook). Note `workspace_id`, the row's own `brand_id` and the `account_id`, and use the platform value the row shows in every call. If there are several accounts, ask which one to report on, and read only that one. Also check `threads` and `google-analytics` for the same business; both are optional.
 2. Call `query_contexts` with `request="actions_details"` for `get_profile`, `get_account_insights`, `get_media` and `get_media_insights` (and `get_user_insights` and `list_threads` for Threads, `get_report` for GA4). Follow the body shapes it returns, with the exceptions under "How to run the queries".
 3. Ask the user, and use the defaults when they don't know:
    - **Goal.** Followers (default), reach, or visits to the website. It decides which moves come first.
    - **Follower count at the start of the window.** From the last report, or the Instagram app's follower graph. Without it, net growth is **unknown** and the report shows new follows only.
    - **Who they want to reach.** An age band and a place, for example "25 to 44, Portland". Optional; it powers the audience fit check.
    - **The Meta Business Suite export.** Insights, then Content, then Export, for the same 90 days, all content types. It brings Stories, Reel lengths and Reel follows, which the API doesn't give (see below). Optional, but without it those rows are **unknown**.
-   - **The audience screen.** The age, gender and top cities from the app's Insights (Total followers), and the reach split between followers and non-followers. Optional; pasted numbers are fine.
+   - **The audience screen,** only when the audience calls below return no split. The age, gender and top cities from the app's Insights (Total followers), and the reach split between followers and non-followers. Optional; pasted numbers are fine.
    - **Time zone.** Default: the account owner's, or UTC. Weekdays follow it.
 
 **Windows.** The report covers the **last 28 complete days**, compared with the **28 days before**. 28 days fits Instagram's 30-day limit per insights call and holds exactly four of each weekday. Posts are judged over the **last 90 days**, and posts under 7 days old are listed but not scored, because they are still collecting views. State the dates and the time zone at the top.
 
 ## How to run the queries
 
-Every read goes through `query_data` with the platform named. This skill never calls `execute_action`. Rules found on live runs:
+Every read goes through `query_data` with the platform named. This skill never calls `execute_action`. Rules from live runs and from Instagram's documentation:
 
 - **Account insights default to totals.** `get_account_insights` uses `metric_type` `total_value` unless told otherwise, and `since` and `until` take dates. One call returns one total per metric for the window. Keep each window to 30 days or less.
 - **Under 100 followers, follower metrics are blank.** Instagram returns `follower_count` and `follows_and_unfollows` only for accounts with 100 or more followers; on the build account (under 100) the reply listed them under `missing_metrics`. Below 100 followers, report new follows from the posts instead, and say why. The 100+ path is **untested** until run on such an account.
-- **Demographics and the follower split come from the app or the export.** A `follower_demographics` call came back empty, and a `reach` call with a `follow_type` breakdown came back without the breakdown, so the connector doesn't pass breakdowns today. Try the call once; if the reply has no breakdown, use the pasted audience screen. Never estimate a split.
+- **Demographics and the follower split need a `breakdown`.** The two audience calls below return them under `total_value.breakdowns`: each result names its group in `dimension_values` and gives its `value`. Instagram returns demographics from 100 followers up. If a reply carries no breakdown, use the pasted audience screen. Never estimate a split.
 - **Reels miss two numbers.** Instagram doesn't return `follows` or `profile_visits` for Reels. Take Reel follows from the export, and leave Reel profile visits out.
 - **Reel watch time is untested.** `ig_reels_avg_watch_time` (milliseconds) is a documented Reel metric, but the build account had no Reels. If the call refuses it, drop watch time and say so.
-- **Stories can't be read through the connector.** Instagram's API returns a Story's insights only while it is live (24 hours), and the connector has no Story read. Stories in the window come from the export. Say this plainly in the report; don't call Stories "zero".
+- **Stories come from the export.** Instagram's API returns a Story's insights only while it is live (24 hours), so a 28-day window needs the export. Say this plainly in the report; don't call Stories "zero".
 - **Media ids must be numeric,** and `get_media` pages with `after` from `meta.paging.cursors.after`.
 - **Budget the per-post calls.** One `get_media_insights` call per post, for at most the 50 most recent posts in the window. Tell the user the call count first when a run needs more than 60 calls.
 - **Pace the calls.** No more than one call every 2 seconds. When a call is refused with a retry time, wait that long, then retry once.
@@ -42,6 +42,8 @@ Every read goes through `query_data` with the platform named. This skill never c
 If a call fails, keep going. Mark that part **unknown**, say which call failed and why, and never fill a gap with a guess.
 
 ### The calls
+
+The bodies are for `instagram-profile`. They work on `instagram` too, with one change: in `get_profile`, ask for `id` instead of `user_id` and leave out `account_type`.
 
 **Profile** (followers now):
 ```json
@@ -56,6 +58,16 @@ If a call fails, keep going. Mark that part **unknown**, say which call failed a
 **New follows per day** (100+ followers only, last 30 days only):
 ```json
 {"platform": "instagram-profile", "action": "get_account_insights", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "account_id": "<INSTAGRAM_USER_ID>", "metric": "follower_count", "period": "day", "metric_type": "time_series", "since": "<YYYY-MM-DD>", "until": "<YYYY-MM-DD>"}
+```
+
+**Who follows** (100+ followers only), one call each for `age`, `gender`, `city` and `country`:
+```json
+{"platform": "instagram-profile", "action": "get_account_insights", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "account_id": "<INSTAGRAM_USER_ID>", "metric": "follower_demographics", "period": "lifetime", "metric_type": "total_value", "timeframe": "this_month", "breakdown": "age"}
+```
+
+**Reach from followers and non-followers**, once for each window:
+```json
+{"platform": "instagram-profile", "action": "get_account_insights", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "account_id": "<INSTAGRAM_USER_ID>", "metric": "reach", "period": "day", "metric_type": "total_value", "breakdown": "follow_type", "since": "<YYYY-MM-DD>", "until": "<YYYY-MM-DD>"}
 ```
 
 **Posts**, paged until they are older than 90 days:
@@ -106,8 +118,8 @@ Call a change **up** or **down** only when it moves 10% or more; anything smalle
 - **Followers now** (from `get_profile`), and **net change** (followers now minus the start count) with the growth rate on the start count.
 - **New follows:** the sum of `follower_count` for the 28 days (100+ followers only). **Implied unfollows** are new follows minus the net change; label them "implied", because they also absorb accounts that left Instagram.
 - **Follows from content:** the sum of per-post follows in the 28 days, by format (feed posts from the API, Reels and Stories from the export).
-- **Reach beyond followers:** the share of accounts reached that don't follow the account, from the audience screen. Per post, a post that reached more accounts than the account has followers **broke out**: at least the difference came from outside the follower base.
-- **Who follows:** age bands, gender and the top 5 cities, as pasted. When the user named who they want to reach, give the share of followers inside that age band and that place, and say whether the followers fit.
+- **Reach beyond followers:** the share of accounts reached that don't follow the account: `NON_FOLLOWER` divided by `FOLLOWER` plus `NON_FOLLOWER` in the `follow_type` split, or the pasted audience screen. Per post, a post that reached more accounts than the account has followers **broke out**: at least the difference came from outside the follower base.
+- **Who follows:** age bands, gender and the top 5 cities, from the audience calls or as pasted. A share is the group's `value` divided by the sum of all groups for age and gender, and by the follower count for a city or country, because Instagram lists only the top 45 of those. When the user named who they want to reach, give the share of followers inside that age band and that place, and say whether the followers fit.
 
 ## Step 3: Every post, scored
 

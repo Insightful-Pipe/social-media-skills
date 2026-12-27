@@ -30,11 +30,11 @@ Ask for what's missing, in one message. Use the defaults when the user doesn't k
 | **Target cost per follower kept,** if you have one (for example what follower ads cost you) | The Read stage's verdict line | None: report the number without a verdict |
 
 If the InsightfulPipe MCP is connected:
-1. Call `query_contexts` with `request="accounts"` for each network: `platform="instagram"`, `"facebook-pages"`, `"x-organic"`, and `"google-analytics"` and `"shopify"` if you'll read traffic and code orders. Note `workspace_id`, `brand_id` and the account id. An Instagram account can come back under `platform="instagram-profile"`; use the platform value its row shows in every call.
+1. Call `query_contexts` with `request="accounts"` for each network: `platform="instagram"`, `"facebook-pages"`, `"x-organic"`, and `"google-analytics"` and `"shopify"` if you'll read traffic and code orders. Note `workspace_id`, `brand_id` and the account id. An Instagram account can come back under `platform="instagram-profile"`; use the platform value its row shows in every call. There, send `fields` as comma-separated text; reading and answering comments need a Read & Write connection.
 2. Call `query_contexts` with `request="actions_details"` for the actions named below, and follow the body shapes it returns.
 3. On X, every read is billed to the customer's own X developer account, and each action's details state the cost. Read only what a stage needs.
 
-**What was tested live (2026-10-30, reads only):** Instagram `get_profile` and `get_media`; Facebook `get_page_info`, `get_posts` and `get_comments`; GA4 `get_report`. **Untested:** Instagram `get_media_comments` and `get_comment_replies` (the only Instagram connection available, an Instagram-login one, answered "not available for this connection yet", so the export fallback in 2.2 applies); the whole X path (`get_me`, `search_recent_posts`, `create_post`), because the test connection needed reconnecting; Shopify `get_orders`, untested until connected. These calls follow the body shapes the helper returns, but treat a first error on them as a reason to fall back to a paste or export, not to retry.
+**What was tested live (2026-10-30, reads only):** Instagram `get_profile` and `get_media`; Facebook `get_page_info`, `get_posts` and `get_comments`; GA4 `get_report`. **Untested:** Instagram `get_media_comments` and `get_comment_replies` (if one is refused, use the export fallback in 2.2); the whole X path (`get_me`, `search_recent_posts`, `create_post`), because the test connection needed reconnecting; Shopify `get_orders`, untested until connected. These calls follow the body shapes the helper returns, but treat a first error on them as a reason to fall back to a paste or export, not to retry.
 
 ## Stage 1: Plan
 
@@ -101,7 +101,7 @@ Run it after the close. X's recent search only reaches back 7 days, so when the 
 
 | Network | Call | Notes |
 |---|---|---|
-| Instagram | `get_media` to find the giveaway post, then `get_media_comments` with `media_id`, `auto_paginate: true`, `fields` `["id","text","timestamp","username","like_count","hidden"]` | **Untested on a live account:** the only connection tested (Instagram login) answered "This feature is not available for this connection yet". On that answer, ask for a comment export (2.2). Top-level comments only. Replies count as entries only if the rules say so: then add `get_comment_replies` per comment (also untested). |
+| Instagram | `get_media` to find the giveaway post, then `get_media_comments` with `media_id`, `auto_paginate: true`, `fields` `["id","text","timestamp","username","like_count","hidden"]` | If the call is refused, ask for a comment export (2.2). Replies count as entries only if the rules say so. On `instagram`, the list holds top-level comments only: add `get_comment_replies` per comment when replies count. On `instagram-profile`, page with `after` instead of `auto_paginate` and add `parent_id` to `fields`: replies are rows of their own there, so leave out the rows with a `parent_id` when they don't count. |
 | Facebook | `get_posts` with `since` and `until` around the launch day to find the post, then `get_comments` with `post_id` and `fields` `["id","message","from","created_time","like_count","comment_count"]` | The account is `from.id`; `from.name` is only for display, because two people can share a name. A comment returned without `from` can't be tied to an account, so it can't be deduplicated. List it as unidentified and ask the user to check it by hand before it can win. |
 | X (untested until the X connection works) | `search_recent_posts` with `query` `"conversation_id:<post id> -is:retweet"`, `max_results` 100, `tweet.fields` `"created_at,author_id,conversation_id"`, `expansions` `"author_id"`, `user.fields` `"created_at,public_metrics"` | Pass `meta.next_pagination_token` back as `pagination_token` until there is none. Billed per post returned, so each batch passes `start_time` set to the previous batch's collection time. The author data rides along, so no separate user lookup is needed. |
 | TikTok | Paste only | The TikTok connector reads videos, not comments. Ask for an export or a copied list of handles, comment text and times. |
@@ -160,7 +160,7 @@ The APIs give net follower counts, not which new followers stayed, so "kept" mea
 ### 3.2 Engagement per post
 
 Compare the account's own posts in the 28 days before launch with the posts in the 30 days after the close, leaving out the giveaway, last-call and winner posts.
-- Instagram: `get_media` with `since` and `until`, and `like_count` + `comments_count` per post.
+- Instagram: `get_media` with `since` and `until` (on `instagram-profile`, page with `after` until the posts are older than the first window), and `like_count` + `comments_count` per post.
 - Facebook: `get_posts` with `since` and `until`, and the likes and comments summaries per post.
 - X: optional, because every post read is billed; ask before reading.
 
@@ -197,7 +197,7 @@ Only after the user says yes to the exact text. Show the full payload first, and
 
 | Action | Platform | Body | Notes |
 |---|---|---|---|
-| Reply to a winning comment | `instagram` | `reply_to_comment` with `account_id`, `comment_id`, `message` | Needs a Read & Write connection. |
+| Reply to a winning comment | `instagram` or `instagram-profile` | `reply_to_comment` with `account_id`, `comment_id`, `message` | Needs a Read & Write connection. |
 | Reply to a winning comment | `facebook-pages` | `reply_to_comment` with `page_id`, `comment_id`, `message` | Needs a Read & Write connection. |
 | Reply to a winning post | `x-organic` | `create_post` with `text` and `in_reply_to_post_id` set to the winner's reply | Untested. X accepts a reply only when the post being replied to is the account's own, or its author mentioned or quoted the account. A winning reply that starts with the brand's @handle qualifies; one that doesn't can't get a reply, so thank that winner in the winner post instead. If the call times out, check before trying again: it may already be live. |
 

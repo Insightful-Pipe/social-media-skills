@@ -7,7 +7,7 @@ Hey Claude, I just added the "social-reach-drop-diagnostic" skill. Our Instagram
 - **Nothing connected, at the least.** Paste or upload a post export covering the last 120 days (date, format, video length, views or impressions, and the caption) and the skill runs on that.
 - **Better: the InsightfulPipe MCP connected to Claude** with the accounts that fell: Instagram, Facebook Pages, TikTok, LinkedIn Pages, X or YouTube. The skill reads posts, daily totals and follower numbers itself. Add the InsightfulPipe Social Media Scheduler and it also checks for posts that failed to publish.
 - **A control network,** if you have one: any other connected account that didn't fall. It tells a platform problem apart from a seasonal or audience one.
-- **A few numbers from the app,** if you can: the follower and non-follower split of views on Instagram or Facebook, and the For You share on TikTok, for the last 30 days and the 90 days before. Their APIs mostly don't share them.
+- **A few numbers from the app,** if you can: the follower and non-follower split of views on Facebook, and the For You share on TikTok, for the last 30 days and the 90 days before. With Instagram connected, the skill reads Instagram's split itself. Without a connection, add that one from the Instagram app too.
 
 ## Example requests
 

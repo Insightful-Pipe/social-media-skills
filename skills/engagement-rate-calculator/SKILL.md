@@ -25,7 +25,7 @@ Engagement rate is not one number. The same month of posts can be 5% by reach an
 For a creator they don't own, likes, comments, views and the follower count from the public profile are enough. Reach and saves are private, so only the rate by followers (and by views on video networks) can be worked out.
 
 **With the InsightfulPipe MCP connected,** pull the numbers instead:
-1. Call `query_contexts` with `request="accounts"` and no platform. Note each row on `instagram`, `facebook-pages`, `linkedin-pages`, `tiktok-pages`, `x-organic`, `youtube-analytics` and `pinterest-pages`, with its `workspace_id`, `brand_id` and account id. Use each row's own `brand_id`. A YouTube channel is listed under `youtube-analytics`; the same connection answers the `youtube-data` calls.
+1. Call `query_contexts` with `request="accounts"` and no platform. Note each row on `instagram`, `instagram-profile`, `facebook-pages`, `linkedin-pages`, `tiktok-pages`, `x-organic`, `youtube-analytics` and `pinterest-pages`, with its `workspace_id`, `brand_id` and account id. Use each row's own `brand_id`. An Instagram account comes back under `instagram` when it was connected through Facebook, and under `instagram-profile` when it was connected with Instagram itself. One username under both is the same profile: read it once. A YouTube channel is listed under `youtube-analytics`; the same connection answers the `youtube-data` calls.
 2. If there are several profiles on a network, ask which one to measure.
 3. Call `query_contexts` with `request="actions_details"` for each platform you will query, and follow the body shapes it returns.
 
@@ -45,8 +45,9 @@ All reads go through `query_data` with the platform named.
 | YouTube | `get_channels` (platform `youtube-data`), `subscriberCount` | uploads from `get_activities` (platform `youtube-data`), then `get_videos` with `part: "statistics,snippet"` | `viewCount` per video; account totals from `channel` (platform `youtube-analytics`) with `views`, `likes`, `comments`, `shares` |
 | Pinterest | `get_user_account` (`follower_count`) | `get_pins` (`created_at`) | `get_user_account_analytics` with `start_date` and `end_date`: `IMPRESSION`, `SAVE`, `PIN_CLICK`, `OUTBOUND_CLICK` |
 
-Rules found on live runs (shared with social-media-audit):
+Rules from live runs and from the documentation (shared with social-media-audit):
 - **Instagram `until` is exclusive.** To include the last day, pass the day after.
+- **On `instagram-profile`,** send `fields` and `metric` (not `metrics`) as comma-separated text, and page `get_media` with `after` until the posts are older than the window, because it takes no `since` or `until` there.
 - **X bills each post returned to the customer's own X developer account.** Pull one page of up to 100 posts and say if the window had more.
 - **TikTok returns 20 videos a page.** Follow the cursor back to the window start.
 - **YouTube `channel` and Pinterest account analytics are account totals** for the window. They include views of older content, so say so next to the rate.

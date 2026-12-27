@@ -22,7 +22,7 @@ Ask these, and use the defaults when the user doesn't know:
 Then check the connections:
 
 - **TikTok:** if the TikTok Pages MCP server is connected through InsightfulPipe, call `query_contexts` with `request="accounts"` and `platform="tiktok-pages"`, note `workspace_id`, `brand_id` and `account_id`, then call `request="actions_details"` for `get_user_info`, `list_videos` and `query_videos` and follow the body shapes it returns. Without it, ask for each video's caption, posting date and views (TikTok Studio or the app's analytics).
-- **Instagram:** if the Instagram MCP server is connected through InsightfulPipe (platform `instagram-profile`), do the same for `get_profile`, `get_media` and `get_media_insights`. Without it, ask for each Reel or post's caption, date and views (the app's insights or a Meta Business Suite export).
+- **Instagram:** if the Instagram MCP server is connected through InsightfulPipe (platform `instagram-profile`, or `instagram` for an account connected through Facebook), do the same for `get_profile`, `get_media` and `get_media_insights`. Without it, ask for each Reel or post's caption, date and views (the app's insights or a Meta Business Suite export).
 - **Demand:** if the DataForSEO MCP server is connected, use `kw_google_ads_search_volume` and `labs_keyword_suggestions`. Without it, rank on the in-app sources alone and say demand is unknown. Untested when this skill was built: the DataForSEO account in the build workspace returned "Payment Required", so the body shapes below come from the connector's own schema, not a live run.
 
 ## How to run the queries
@@ -44,7 +44,7 @@ All reads go through `query_data`. Nothing here writes.
 ```json
 {"platform": "instagram-profile", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>", "action": "get_profile", "account_id": "<INSTAGRAM_USER_ID>", "fields": "username,name,account_type,biography,followers_count,media_count"}
 ```
-`biography` is left out of the response when the bio is empty.
+`biography` is left out of the response when the bio is empty. On `instagram`, leave `account_type` out of `fields`; the other Instagram bodies stay the same.
 
 **Instagram posts** (pass `meta.paging.cursors.after` as `after` while `has_next` is true):
 ```json

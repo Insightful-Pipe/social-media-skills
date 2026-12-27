@@ -6,7 +6,7 @@ Hey Claude, I just added the "customer-ugc-program" skill. Build a customer UGC 
 
 - **Nothing connected is fine.** Paste your last 90 days of posts with their reach, likes, comments, saves and shares, your Instagram Tagged tab, a few order and ship dates, and when your post-purchase email asks for photos.
 - **Better: the InsightfulPipe MCP connected to Claude,** with Instagram, your Facebook Page, Shopify and Klaviyo added. The skill then pulls your posts, order dates and email numbers itself.
-- **Your Tagged tab and Story mentions.** The Instagram connector can't read tagged posts or mentions, so paste the Tagged tab. Story mentions disappear after 24 hours, so check them daily in the app.
+- **Your Tagged tab and Story mentions.** Paste the Tagged tab. Story mentions disappear after 24 hours, so check them daily in the app.
 - **Answers to a few questions:** your product type, how many days shipping takes, which email asks for photos and when, and whether you want to use customer content in ads.
 
 ## Example requests

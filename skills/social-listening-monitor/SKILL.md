@@ -37,9 +37,9 @@ If these MCP servers are connected through InsightfulPipe, pull the data instead
 | YouTube (`youtube-data`) | videos that name each term, comments on them, comments on the brand's own channel | `get_search`, `get_commentthreads` |
 | DataForSEO (`dataforseo`) | Reddit threads through Google results; YouTube results and comments when YouTube Data isn't connected | `serp_google_organic`, `serp_youtube_organic`, `serp_youtube_video_comments` |
 | Facebook Pages (`facebook-pages`) | comments on the brand's own page posts | `get_posts`, `get_comments` |
-| Instagram (`instagram`, the business account connected through Facebook) | comments on the brand's own posts | `get_media`, `get_media_comments` |
+| Instagram (`instagram` or `instagram-profile`) | comments on the brand's own posts | `get_media`, `get_media_comments` |
 
-An Instagram account connected with Instagram login (`instagram-profile`) lists posts but can't read their comments yet ("not available for this connection"); connect the business account through Facebook for comments and replies.
+An Instagram account comes back under `instagram` when it was connected through Facebook, and under `instagram-profile` when it was connected with Instagram itself. Check both, and use the platform value its row shows in every call. One username under both is the same profile: read it once. On `instagram-profile`, comments need a Read & Write connection.
 
 Build-time status: the Facebook Pages reads were tested live. The X organic, YouTube Data, DataForSEO and Instagram comment calls follow the helper's body shapes but are **untested until connected**: when this skill was built, the X connection needed its app keys reconnected, YouTube Data was quota limited, DataForSEO returned an error, and no Instagram business account was connected.
 
@@ -123,7 +123,7 @@ Facebook: list this week's and the baseline's posts, then the comments on each.
  "fields": ["id", "message", "from", "created_time", "like_count", "comment_count", "permalink_url", "comments{from,created_time}"], "limit": 100}
 ```
 `get_comments` lists top-level comments. The `comments{from,created_time}` field adds the replies under each one with their authors, the same way `comments.summary(true)` expands comments in `get_posts`.
-Instagram: the same with media and comments.
+Instagram: the same with media and comments. The bodies are for `instagram`. On `instagram-profile`, send `fields` as comma-separated text with `parent_id` in place of `replies`, leave out `instagram_account_id`, and page `get_media` with `after` until the posts are older than the window, because it takes no `since` or `until` there.
 ```json
 {"action": "get_media", "workspace_id": 0, "brand_id": 0, "account_id": "<IG_ACCOUNT_ID>", "instagram_account_id": "<IG_ACCOUNT_ID>",
  "fields": ["id", "caption", "permalink", "timestamp", "comments_count"], "since": "<baseline start>", "until": "<this week end>", "limit": 100}
@@ -133,7 +133,7 @@ Instagram: the same with media and comments.
  "fields": ["id", "text", "timestamp", "username", "like_count", "replies"], "limit": 50}
 ```
 - Count comments by their own date, not the post's date. Leave out the brand's own comments.
-- A comment is **answered** when one of its replies comes from the brand: on Facebook, a reply whose `from.id` is the page id; on Instagram, a reply whose `username` is the brand's account. Instagram returns top-level comments only unless `replies` is in `fields`, so ask for it.
+- A comment is **answered** when one of its replies comes from the brand: on Facebook, a reply whose `from.id` is the page id; on Instagram, a reply whose `username` is the brand's account. On `instagram`, replies come back only when `replies` is in `fields`, so ask for it; when they carry no `username`, read them with `get_comment_replies`. On `instagram-profile`, each reply is a row of its own with the `parent_id` of the comment it answers: use it to find answers, and don't count it as a comment.
 - If a comment's `comment_count` is above 0 but no replies came back (the page token can't see them, or the expansion was refused), its status is **unknown**: rank it with the unanswered ones, mark it "check before replying", and count these in the report.
 - Build-time status: the reply expansion on Facebook is **untested until a post has comments** (the test page had none). Instagram replies are untested until connected.
 - Own-page comments feed sentiment, spikes and the answer queue. They stay out of share of voice, because rivals' pages aren't read.
@@ -211,7 +211,7 @@ Only after the user says yes to the exact reply. Show the full payload first, ru
 |---|---|---|
 | X | `create_post` on `x-organic` with `text` and `in_reply_to_post_id` | X accepts the reply only when the post's author tagged the brand's handle or quoted the brand's post. Otherwise mark it "post by hand". Billed to the customer's X developer account per post, and more when the text has a link (the helper states the price). |
 | Facebook | `reply_to_comment` on `facebook-pages` with `comment_id` and `message` | Comments on the brand's own page only. |
-| Instagram | `reply_to_comment` on `instagram` with `account_id`, `comment_id` and `message` | Comments on the brand's own posts only. |
+| Instagram | `reply_to_comment` on `instagram` or `instagram-profile` with `account_id`, `comment_id` and `message` | Comments on the brand's own posts only. |
 | YouTube | `insert_comment` on `youtube-data` with `part` "snippet", `parent_id` (the top-level comment's id) and `text` | Replies to an existing comment thread; it can't start a new top-level comment. |
 | Reddit, TikTok, anything pasted | none | Drafts to post by hand. |
 

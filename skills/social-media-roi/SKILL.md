@@ -25,7 +25,7 @@ The skill works with no connection at all. If nothing is connected, ask for thes
 
 **If the InsightfulPipe MCP is connected, pull the data instead of asking for exports:**
 
-1. Call `query_contexts` with `request="accounts"` and no platform. Note the rows on `google-analytics`, `shopify` or `woocommerce`, `facebook-ads`, `linkedin-ads`, `tiktok-ads`, `facebook-pages`, `instagram`, `linkedin-pages`, `tiktok-pages`, `x-organic` and `youtube-analytics`, each with its own `workspace_id` and `brand_id`. If a platform has several accounts, ask which one belongs to this brand.
+1. Call `query_contexts` with `request="accounts"` and no platform. Note the rows on `google-analytics`, `shopify` or `woocommerce`, `facebook-ads`, `linkedin-ads`, `tiktok-ads`, `facebook-pages`, `instagram`, `instagram-profile`, `linkedin-pages`, `tiktok-pages`, `x-organic` and `youtube-analytics`, each with its own `workspace_id` and `brand_id`. If a platform has several accounts, ask which one belongs to this brand. An Instagram account comes back under `instagram` when it was connected through Facebook, and under `instagram-profile` when it was connected with Instagram itself. One username under both is the same profile: read it once.
 2. Call `query_contexts` with `request="actions_details"` for each platform and action you will use (listed in each step below), and follow the body shapes it returns.
 3. Call `get_property` (google-analytics) for the currency and time zone, and `list_key_events` to see which events count.
 
@@ -43,7 +43,7 @@ Seen in live calls:
 
 From the schemas and docs:
 - **GA4 can lag up to two days** (Google's processing time). If yesterday's revenue looks low, say so; don't call it a drop.
-- **Instagram account insights take at most 30 days per call** (the connector's schema and Meta's docs). Run three 30-day calls and add them. `until` is exclusive: pass the day after the last day.
+- **Instagram account insights take at most 30 days per call** (the connector's schema and Meta's docs). Run three 30-day calls and add them. `until` is exclusive: pass the day after the last day. `instagram-profile` takes `metric` as comma-separated text; `instagram` takes `metrics` as a list.
 - **TikTok `list_videos` returns at most 20 videos per page** (the connector's note). Follow the cursor until the videos are older than the window.
 - **X bills every call to the customer's own X developer account** (the helper states the cost per post returned). Fetch 100 posts per page and stop at the window's start.
 - **YouTube `channel` reports a `day` column even when you pass no dimension** (seen in the column headers of a live call that had no rows), so expect one row per day and sum them.
@@ -91,7 +91,7 @@ Two checks per network, both run before any ROI is read:
 | Network | Link clicks from | Action |
 |---|---|---|
 | Facebook | `post_clicks_by_type` ("link clicks") per post, for the posts `get_posts` returns in the window | facebook-pages `get_posts`, `get_post_insights` |
-| Instagram | `profile_links_taps` (bio link taps) | instagram `get_account_insights` |
+| Instagram | `profile_links_taps` (bio link taps) | instagram or instagram-profile `get_account_insights` |
 | LinkedIn | `clickCount` counts every click on the post, not only link clicks, so capture reads low; show it, don't grade it | linkedin-pages `fetch_share_statistics_time_bound` |
 | TikTok, YouTube, X | not used: no comparable link click count | |
 
@@ -162,7 +162,7 @@ Media value = organic views times the brand's **own** CPM on that network in the
 | Network | Views from |
 |---|---|
 | Facebook | `page_media_view` from facebook-pages `get_page_insights`, `period` `day`, summed |
-| Instagram | `views` from instagram `get_account_insights`, `metric_type` `total_value`, three 30-day calls |
+| Instagram | `views` from instagram or instagram-profile `get_account_insights`, `metric_type` `total_value`, three 30-day calls |
 | LinkedIn | `impressionCount` from linkedin-pages `fetch_share_statistics_time_bound` |
 | TikTok | `view_count` of the videos posted in the window, from tiktok-pages `list_videos` (lifetime views of those videos) |
 | YouTube | `views` from `channel` on youtube-analytics |

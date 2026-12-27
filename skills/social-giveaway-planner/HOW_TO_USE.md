@@ -5,7 +5,7 @@ Hey Claude, I just added the "social-giveaway-planner" skill. Plan a giveaway fo
 ## What you need
 
 - **Nothing to start.** Describe the prize, the networks and the dates, or paste your comments, and the skill works from that.
-- **Better: the InsightfulPipe MCP connected to Claude,** with your Instagram account, Facebook Page or X account added. Then the skill reads your follower counts and the entries itself: Facebook Page comments, plus Instagram comments and X replies where your connection allows them (some Instagram connections don't expose comments yet, and then it asks for a comment export). Add Shopify and GA4 to measure orders and traffic against the weeks before launch.
+- **Better: the InsightfulPipe MCP connected to Claude,** with your Instagram account, Facebook Page or X account added. Then the skill reads your follower counts and the entries itself: Facebook Page comments, Instagram comments, and X replies where your connection allows them. When you connect with Instagram itself, choose Read & Write, which includes the comments. Add Shopify and GA4 to measure orders and traffic against the weeks before launch.
 - **Your prize's retail value and what it costs you,** and a target cost per follower if you have one.
 
 ## Example requests

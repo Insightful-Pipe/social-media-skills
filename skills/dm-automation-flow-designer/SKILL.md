@@ -21,7 +21,7 @@ Ask for these, and use the default when the user doesn't know:
 
 **With no connection,** ask the user to paste 3 to 10 recent posts with their comment counts (and reach, if they have it) and the comments on the best ones. Everything below works from that paste. **With the InsightfulPipe MCP connected,** pull the same data instead:
 
-1. Call `query_contexts` with `request="accounts"` for each platform the user named: `instagram`, `facebook-pages`, `x-organic`, plus `google-analytics` and `klaviyo` for measurement. Note `workspace_id`, `brand_id` and the account, page, user or property id. If several come back, ask which one.
+1. Call `query_contexts` with `request="accounts"` for each platform the user named: `instagram` and `instagram-profile` (an Instagram account comes back under one of them; use that value in every call), `facebook-pages`, `x-organic`, plus `google-analytics` and `klaviyo` for measurement. Note `workspace_id`, `brand_id` and the account, page, user or property id. If several come back, ask which one.
 2. Call `query_contexts` with `request="actions_details"` for the actions below on each platform, and follow the body shapes it returns.
 
 ## What the connectors can and can't do
@@ -63,6 +63,7 @@ Then reach for the posts you keep:
 {"platform": "instagram", "action": "get_media_insights", "workspace_id": "<WORKSPACE_ID>", "brand_id": "<BRAND_ID>",
  "account_id": "<IG_ACCOUNT_ID>", "media_id": "<MEDIA_ID>", "metrics": ["reach", "comments", "shares"], "period": "lifetime"}
 ```
+Both bodies are for `instagram`. On `instagram-profile` (an account connected with Instagram itself), send `fields` and `metric` (not `metrics`) as comma-separated text, leave out `instagram_account_id` and `period`, and page `get_media` with `after` until the posts are older than the window, because it takes no `since` or `until` there.
 
 **Facebook Page:**
 ```json
@@ -103,7 +104,7 @@ On X, replies to a post are found by searching its conversation (last 7 days onl
  "account_id": "<X_USER_ID>", "query": "conversation_id:<POST_ID> -is:retweet", "max_results": 25,
  "post.fields": "author_id,created_at,in_reply_to_user_id", "expansions": "author_id"}
 ```
-Instagram's `get_media_comments` returns top-level comments only, so the count can be lower than `comments_count`. Say so when the gap is large.
+On `instagram`, `get_media_comments` returns top-level comments only, so the count can be lower than `comments_count`. Say so when the gap is large. On `instagram-profile`, comments need a Read & Write connection; send `fields` as text with `parent_id` in it, and leave out the rows that have one, because they are replies.
 
 **Sort each comment into one class:** **request** (asks to be sent, shown or told where to get something: "link?", "send it", "how do I get this", "price?"), **question** (any other question), **tag** (mostly @mentions of friends), **praise** (thanks, emojis, compliments) or **other**. Leave out the account's own replies.
 
@@ -250,7 +251,7 @@ Only after the user says yes to the exact list and text. Show the full payload f
 
 | Action | Platform | When |
 |---|---|---|
-| `reply_to_comment` | `instagram` (`account_id`, `comment_id`, `message`) or `facebook-pages` (`page_id`, `comment_id`, `message`) | Request comments on the trigger posts that never got a DM (they came before the flow went live, or used another word) and are older than 7 days, so no private reply is possible any more. The public reply invites them to DM the word, which opens the conversation from their side, and the flow's DM entry (Step 3, step 1b) delivers the offer. Offer these replies only when that DM trigger is in the spec. No link in the reply. Requests inside 7 days are left to the DM tool's private reply. |
+| `reply_to_comment` | `instagram` or `instagram-profile` (`account_id`, `comment_id`, `message`), or `facebook-pages` (`page_id`, `comment_id`, `message`) | Request comments on the trigger posts that never got a DM (they came before the flow went live, or used another word) and are older than 7 days, so no private reply is possible any more. The public reply invites them to DM the word, which opens the conversation from their side, and the flow's DM entry (Step 3, step 1b) delivers the offer. Offer these replies only when that DM trigger is in the spec. No link in the reply. Requests inside 7 days are left to the DM tool's private reply. |
 | `send_dm` | `x-organic` | The confirmed batch from Step 4, with the cost shown first. |
 
 The skill never switches on the DM tool's automation, never sends Instagram or Facebook DMs, and never adds people to an email list. Those stay with the user's own tools.

@@ -8,7 +8,7 @@ Hey Claude, I just added the "instagram-growth-analyst" skill. Give me our Insta
 - **Or, with nothing connected:** a Meta Business Suite content export (Insights, then Content, then Export) for the last 90 days.
 - **Your follower count 4 weeks ago,** if you have it, so the report can show net growth.
 - **The Business Suite export, even when connected,** if you post Stories: Instagram's API keeps Story insights only while a Story is live, and it doesn't return Reel follows or Reel lengths.
-- **Your audience screen,** if you want the follower age, gender and city mix: copy the numbers from Insights in the Instagram app.
+- **Your audience screen,** if you work without a connection and want the follower age, gender and city mix: copy the numbers from Insights in the Instagram app. With Instagram connected, the skill reads them itself, from 100 followers up.
 
 ## Example requests
 

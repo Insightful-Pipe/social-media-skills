@@ -15,13 +15,13 @@ The skill runs with no connection at all, from what the user pastes. Each connec
 
 | Source | Platform | What it adds |
 |---|---|---|
-| Instagram | `instagram` | the brand's own posts with reach, saves and shares; recent public posts of named customer Business or Creator accounts |
+| Instagram | `instagram` or `instagram-profile` | the brand's own posts with reach, saves and shares; with `instagram`, also recent public posts of named customer Business or Creator accounts |
 | Facebook Page | `facebook-pages` | the Page's posts with reactions, comments and shares; comments customers leave on them |
 | Shopify | `shopify` | order and fulfilment dates for the ask timing; order volume for the forecast |
 | Klaviyo | `klaviyo` | the post-purchase flow and its per-email delivered, open and click numbers |
 | Google Sheets | `google-sheets` | writes the consent log tab after confirmation |
 
-1. Call `query_contexts` with `request="accounts"` for each platform above. Note `workspace_id`, `brand_id` and each source id (Instagram account id, page id, shop name, spreadsheet id). If there are several of one kind, ask which belongs to this brand. Never mix in another business's account.
+1. Call `query_contexts` with `request="accounts"` for each platform above. Note `workspace_id`, `brand_id` and each source id (Instagram account id, page id, shop name, spreadsheet id), and use the platform value the Instagram row shows in every Instagram call. If there are several of one kind, ask which belongs to this brand. Never mix in another business's account.
 2. Call `query_contexts` with `request="actions_details"` for the actions in "How to run the calls" and follow the body shapes it returns.
 3. Ask for these, and use the default when the user doesn't know:
    - **Brand handle and hashtag.** Default: the Instagram username from `get_profile`; no hashtag yet (the plan proposes one: short, unique, already unused when the user searches it in the app).
@@ -33,14 +33,14 @@ The skill runs with no connection at all, from what the user pastes. Each connec
    - **Uses wanted:** organic repost (scope A), website and email (B), paid ads (C).
    - **Any incentive for posting** (discount, contest entry, free product). Default: none.
    - **Customer accounts to check:** Business or Creator handles the user knows have posted. Default: none.
-   - **The Instagram Tagged tab and mentions,** pasted (handle, date, type, product, likes, comments, link). See "What the connector can't see".
+   - **The Instagram Tagged tab and mentions,** pasted (handle, date, type, product, likes, comments, link). See "Where customer posts come from".
    - **The consent log** they already keep, if any.
 
 Use the last 90 complete days. State the dates and every default used at the top of the report.
 
-## What the connector can't see
+## Where customer posts come from
 
-The InsightfulPipe Instagram connector has no tagged-media, mentions or hashtag read (Instagram's own API has a tags endpoint, but the connector doesn't expose it). So:
+The Instagram connection reads the brand's own posts and their numbers. Posts by customers come from three places:
 - **Tagged posts:** the user pastes the Tagged tab of the brand profile, or exports it from their UGC tool.
 - **Story mentions:** they arrive in the brand's notifications and DMs and vanish after 24 hours. Someone checks them every day; no API in this skill reads them.
 - **Business discovery** reads the recent public posts of a **Business or Creator** account by username. It can't read personal accounts, so their posts come from the pasted Tagged tab, and private posts can't be reposted at all.
@@ -64,6 +64,7 @@ Every read goes through `query_data`. The Facebook Page and Klaviyo calls were r
  "period":"lifetime"}
 ```
 - One `get_media_insights` call per post. `metrics` is a list. The metrics on offer vary by media type; if one is refused, drop it and say which. Reels are `media_product_type` `REELS`; treat them as their own format.
+- The two bodies above are for `instagram`. On `instagram-profile` (an account connected with Instagram itself), send `fields` and `metric` (not `metrics`) as comma-separated text, leave out `instagram_account_id` and `period`, and page `get_media` with `after` until the posts are older than the window, because it takes no `since` or `until` there.
 ```json
 {"platform":"instagram","workspace_id":"<WORKSPACE_ID>","brand_id":"<BRAND_ID>","action":"get_business_discovery",
  "account_id":"<IG_USER_ID>","instagram_account_id":"<IG_USER_ID>","username":"<CUSTOMER_USERNAME>","limit":25}
@@ -216,7 +217,7 @@ Show median reach (views on Facebook) next to each rate, so a high rate on tiny 
 
 1. **Header:** brand, handle, hashtag, window, sources, defaults used.
 2. **Summary:** four lines: the measurement verdict, the ask timing change, the volume gap, the consent issues.
-3. **Found content:** what was checked, the ranked list, the exclusions and why, and the connector limit.
+3. **Found content:** what was checked, the ranked list, the exclusions and why, and where the posts came from.
 4. **Ask timing and touchpoints,** with the math.
 5. **Volume plan,** labelled estimate, with assumptions.
 6. **Templates.**
@@ -237,7 +238,7 @@ Only after the user says yes to the exact payload, shown first:
 | Change | Action | Notes |
 |---|---|---|
 | Write the consent log | `google-sheets` `create_sheet` (a new tab with a unique `title`), then `update_cells` with the `sheet_id` it returns, a `range` and the rows as `values` | Never overwrite an existing log. |
-| Repost one consented post on Instagram | `instagram` `create_media_container` (`container_kind` feed, `image_url`, `mime_type`, `size_bytes`, `caption`; a video also needs `video_url` and `duration_seconds`), then `publish_media` with the returned `creation_id` | Only for a row with status granted and scope A, using the file the customer sent or agreed to. The caption carries the credit line and any incentive disclosure the original had. Each makes exactly one call and never retries: if it times out, check the feed before trying again. Untested until connected. |
+| Repost one consented post on Instagram | `instagram` or `instagram-profile` `create_media_container` (`container_kind` feed, `image_url`, `mime_type`, `size_bytes`, `caption`; a video also needs `video_url` and `duration_seconds`), then `publish_media` with the returned `creation_id` | Only for a row with status granted and scope A, using the file the customer sent or agreed to. The caption carries the credit line and any incentive disclosure the original had. Each makes exactly one call and never retries: if it times out, check the feed before trying again. Untested until connected. |
 
 It never comments on or messages customers through the API, changes a Klaviyo flow, or uses a post in ads. The user sends the asks and edits the flow; the plan gives them the exact text and timing.
 

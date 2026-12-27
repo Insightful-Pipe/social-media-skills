@@ -14,8 +14,8 @@ A troubleshooting run for "my reach fell off a cliff". It first checks whether t
 1. **Which accounts?** Ask which networks fell and when the user first noticed. Run every network they name. When they name only one or two, also pull one other connected network as a **control** (cause 8 needs it).
 2. **Find the accounts.** For each network, call `query_contexts` with `request="accounts"` and the platform: `instagram` (or `instagram-profile`, whichever holds the account), `facebook-pages`, `tiktok-pages`, `linkedin-pages`, `x-organic`, `youtube-analytics`, and `social-media-scheduler` for the InsightfulPipe Social Media Scheduler. Note `workspace_id`, `brand_id` and the account id on each row. One account can sit under a different brand from the scheduler, so use each row's own `brand_id`. If a row needs reconnecting, skip it and say so.
 3. **Read the body shapes.** Call `query_contexts` with `request="actions_details"` for every action below, on its own platform, and follow what it returns.
-4. **Ask for what the APIs don't have.** Only YouTube's API reliably splits views by source (the `instagram` connector may; see the Instagram note under Data to pull). For the others, ask the user to read these numbers from the app for both windows; they are optional:
-   - **Instagram:** Insights, Views, the Followers and Non-followers split, and the follower count at the start of each window.
+4. **Ask for what the APIs don't have.** YouTube's API splits views by source, and Instagram's splits reach into followers and non-followers (see the Instagram note under Data to pull). For the rest, ask the user to read these numbers from the app for both windows; they are optional:
+   - **Instagram:** the follower count at the start of each window, and, only when the call returned no split, Insights, Views, the Followers and Non-followers split.
    - **Facebook:** Professional dashboard, Insights, views from followers and non-followers.
    - **TikTok:** TikTok Studio, the For You share of views, and the follower count at the start of each window.
    - **LinkedIn and X:** no source split is shown; skip it.
@@ -50,11 +50,11 @@ Rules the APIs enforce:
 - **X bills each call** to the customer's own X developer account, per post returned. Read the account's own posts only, 100 at a time, and stop at the start of the baseline.
 - **TikTok `list_videos`** returns 20 videos and a cursor unless `auto_paginate` is true.
 - **Instagram** has two connectors with different body shapes: `instagram-profile` takes `metric` as a comma-separated string, `instagram` takes `metrics` as a list. Use what `actions_details` returns. Only reach (and follower_count) come as a daily series; `until` is exclusive, so pass the day after the window ends.
-- **Instagram's follower split:** `instagram-profile` doesn't return it. The `instagram` connector lists a `breakdown` parameter; try `breakdown` "follow_type" with views and `metric_type` "total_value" (untested until connected), and fall back to the app's numbers if it returns no split.
+- **Instagram's follower split:** call `get_account_insights` with reach, `breakdown` "follow_type", `period` "day" and `metric_type` "total_value", in 30-day steps. The split comes back under `total_value.breakdowns` as `FOLLOWER` and `NON_FOLLOWER`; the non-follower share is the second divided by the sum of both, and the share of a longer window is the average of its steps. If a reply carries no split, use the app's numbers for both windows.
 - **Facebook** sometimes leaves a metric out for a post. A missing metric is unknown, not zero: leave that post out of the medians and say how many were left out.
 - **Rate limits.** When a call returns `rate_limit_exceeded`, wait the `retry_after` it gives, then go on.
 
-**Tested on a live account when this skill was built:** Instagram (`instagram-profile`), Facebook Pages, TikTok, YouTube and the scheduler's `list_scheduled_posts`. The LinkedIn Pages and X calls follow their checked body shapes but are untested until connected.
+**Tested on a live account when this skill was built:** Instagram (`instagram-profile`, without the follower split), Facebook Pages, TikTok, YouTube and the scheduler's `list_scheduled_posts`. The LinkedIn Pages and X calls follow their checked body shapes but are untested until connected.
 
 If a call fails, keep going. Mark what depended on it **not checked**, say which call failed and why, and never fill a gap with a guess.
 
@@ -95,7 +95,7 @@ A **viral outlier** is a baseline post above 3 times the baseline median. Take t
 
 ### 4. A change in where views come from
 - **YouTube (from the API):** the share of views from recommendation feeds (`SUBSCRIBER` for Browse features, `RELATED_VIDEO` for Suggested videos, and `SHORTS`) and from `YT_SEARCH`, in each window.
-- **Instagram and Facebook (from the app):** the non-follower share. **TikTok (from the app):** the For You share.
+- **Instagram:** the non-follower share of reach from the split above, or of views from the app; use the same one for both windows. **Facebook (from the app):** the non-follower share. **TikTok (from the app):** the For You share.
 - **Supported** when that share fell 10 points or more while views from followers (total views × follower share) held within 20%: the platform is showing the posts to fewer new people.
 - **Possible** when the share fell 10 points or more and follower views fell more than 20% too: the posts or the audience changed, so check causes 2 and 5.
 - **Ruled out** when the share fell under 10 points.
