@@ -34,12 +34,11 @@ Hey Claude, I just added the "community-strategy-builder" skill. Tag every link 
 
 ## What it can change for you
 
-With your yes on the exact text or name, and a Read & Write connection:
-- create a Slack channel from the layout
+With your yes on the exact text, and a Read & Write connection:
 - post the welcome message or the weekly thread in Slack
 - post and pin the house rules in a Telegram group
 
-It never archives channels, invites or removes members, or messages members directly.
+It never creates or archives channels, invites or removes members, or messages members directly.
 
 ## Tips
 

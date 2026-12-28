@@ -189,7 +189,7 @@
         "verdict": "supported",
         "mix_adjusted_expectation": 1499.0,
         "mix_effect_pct": 25.4,
-        "share_of_drop_explained_pct": 83.9,
+        "share_of_drop_explained_pct": 83.8,
         "formats": [
           {
             "format": "carousel",
@@ -503,7 +503,7 @@
       "network": "instagram",
       "cause": "format shift",
       "verdict": "supported",
-      "evidence": "Format mix alone predicts a 25.4% fall, 83.9% of the 30.3% drop."
+      "evidence": "Format mix alone predicts a 25.4% fall, 83.8% of the 30.3% drop."
     },
     {
       "network": "instagram",
@@ -819,7 +819,7 @@
       "network": "instagram",
       "cause": "format shift",
       "verdict": "supported",
-      "do": "Move the mix back toward reels: they had a baseline median of 2490.0 and held at 2750.0, while carousels rose from 24.1% to 50.0% of posts with a median of 1370.0. The format change alone accounts for 83.9% of the drop.",
+      "do": "Move the mix back toward reels: they had a baseline median of 2490.0 and held at 2750.0, while carousels rose from 24.1% to 50.0% of posts with a median of 1370.0. The format change alone accounts for 83.8% of the drop.",
       "test": "For 14 days, return reels to their baseline share (64.8%); hold cadence and hashtags steady.",
       "success": "Per-post median back to at least 1608.0 (80% of the baseline 2010.0)."
     },

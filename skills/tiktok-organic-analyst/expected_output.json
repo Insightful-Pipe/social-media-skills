@@ -692,7 +692,7 @@
       "title": "Set up a no-show fee that only applies after the second miss",
       "pillar": "No-shows",
       "hook_type": "How-to",
-      "modelled_on": "\"You're losing $400 a week to no-shows\" (2026-01-19, 18,870 views)",
+      "modelled_on": "\"Track every no-show for a month and find the pattern\" (2026-02-18, 16,870 views)",
       "hook_0_3s": {
         "on_screen": "Set up a no-show fee that only applies after the second miss.",
         "spoken": "Charging everyone for one missed appointment loses you regulars. Here's the rule that doesn't."

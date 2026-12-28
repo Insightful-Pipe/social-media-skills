@@ -36,7 +36,7 @@ Hey Claude, I just added the "video-marketing-strategy" skill. We're a two-perso
 
 - It never adds up views across networks, because YouTube, TikTok, Instagram, Facebook and LinkedIn each count a view differently. Cross-network totals use watch minutes, follows and site visits.
 - It reads only. It never uploads, posts or schedules anything.
-- The LinkedIn Page reads are untested until a LinkedIn Page is connected; a pasted LinkedIn export works today.
+- For LinkedIn, connect your LinkedIn Page or paste its export.
 
 ## Tips
 

@@ -59,7 +59,7 @@
         "why": "a few UK members use it; most don't; one running stream unless topics are on; Telegram Desktop export"
       }
     ],
-    "decision": "Stay on Slack: Slack scores 6 of 10 and the best alternative, Facebook group, scores 5, short of the 3-point lead a move needs. Facebook groups are where most members already are, so invite from there and host on Slack."
+    "decision": "Stay on Slack: Slack scores 6 of 8 and the best alternative, Facebook group, scores 5, short of the 3-point lead a move needs. Facebook groups are where most members already are, so invite from there and host on Slack."
   },
   "scorecard": [
     {
@@ -722,34 +722,6 @@
     ]
   },
   "posts_ready_to_send": [
-    {
-      "what": "Create #start-here",
-      "status": "not run",
-      "payload": {
-        "platform": "slack",
-        "workspace_id": "<workspace_id>",
-        "brand_id": "<brand_id>",
-        "action": "create_conversation",
-        "body": {
-          "name": "start-here",
-          "is_private": false
-        }
-      }
-    },
-    {
-      "what": "Create #events",
-      "status": "not run",
-      "payload": {
-        "platform": "slack",
-        "workspace_id": "<workspace_id>",
-        "brand_id": "<brand_id>",
-        "action": "create_conversation",
-        "body": {
-          "name": "events",
-          "is_private": false
-        }
-      }
-    },
     {
       "what": "Post the welcome message in #start-here (after it is created)",
       "status": "not run",

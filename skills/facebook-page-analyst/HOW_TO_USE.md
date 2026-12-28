@@ -44,5 +44,5 @@ It never publishes, edits or deletes posts.
 ## Tips
 
 - Run it at the start of each month for the monthly report.
-- Messenger response time isn't available through the connector; the skill measures how fast the page answers public comments instead.
+- The skill measures how fast the page answers public comments. Messenger is not part of it.
 - Small pages: best time and post type results need at least 20 posts, so the skill looks back up to a year when the last 90 days are too thin.

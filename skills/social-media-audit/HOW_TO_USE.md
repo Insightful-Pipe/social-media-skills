@@ -35,7 +35,7 @@ Hey Claude, I just added the "social-media-audit" skill. Audit our social profil
 2. **A score out of 100** and a grid of networks against six areas: profile setup, posting cadence and gaps, engagement, follower growth, public comment response, and traffic and key events from GA4.
 3. **A fix list** ranked by impact and effort, each fix with the numbers and the threshold behind it.
 4. **The area detail,** with every engagement rate labelled by its basis (reach, views or impressions).
-5. **What couldn't be checked,** and why. Direct message response time is always here: no connector exposes the inbox.
+5. **What couldn't be checked,** and why. Direct message response time is always here: look it up in the inbox of each app.
 6. **Today's follower counts,** saved so the next audit can measure growth on networks that only report the current count.
 
 ## What it changes

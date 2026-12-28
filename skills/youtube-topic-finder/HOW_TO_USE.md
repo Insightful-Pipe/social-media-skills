@@ -6,7 +6,7 @@ Hey Claude, I just added the "youtube-topic-finder" skill. Find YouTube video id
 
 - **Nothing, to start.** Paste a list of videos (title, publish date, length, views) for your channel and 3 to 6 rival or nearby channels, plus any viewer comments or search volumes you have. The skill runs the same maths on what you paste and marks anything it couldn't check.
 - **Better: the InsightfulPipe MCP connected to Claude, with your YouTube channel added.** The skill then pulls rival channels and their uploads, video stats and comments itself, and reads your own Shorts and long-form results from YouTube Analytics.
-- **Optional: DataForSEO connected through InsightfulPipe,** for Google search volume, YouTube interest over 12 months and the age of the videos ranking today. A run uses at most 8 paid calls, or 10 when it also has to find nearby channels for you, and asks before going past 10. This path was not run when the skill was built, because the test account had no credit.
+- **Optional: DataForSEO connected through InsightfulPipe,** for Google search volume, YouTube interest over 12 months and the age of the videos ranking today. A run uses at most 8 paid calls, or 10 when it also has to find nearby channels for you, and asks before going past 10. Your DataForSEO account needs credit for it.
 - **Channel IDs, not handles.** Rival channels are looked up by ID (it starts with `UC`). On a channel page, open the About panel, click "Share channel", then "Copy channel ID".
 
 ## Example requests
